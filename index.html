@@ -51,7 +51,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:8}
 .bl{width:86px;cursor:pointer;animation:blf 3s ease-in-out infinite alternate;transform-origin:50% 80%}
 @keyframes blf{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-14px) rotate(3deg)}}
 .bl svg{display:block;width:100%;filter:drop-shadow(0 6px 5px #ff5fa244)}
-.bl.p{animation:bpp .22s forwards;pointer-events:none}
+.bl.p{animation:bpp .18s forwards;animation-delay:0s!important;pointer-events:none}
 @keyframes bpp{40%{transform:scale(1.25)}to{transform:scale(1.5);opacity:0}}
 .wl{width:min(760px,92vw);font-size:19px}
 .wls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -98,72 +98,14 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:8}
 <body>
 <div id="bar"></div>
 <button id="music" class="g"></button>
-<audio id="song" src="song.mp3" loop></audio>
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
 <svg id="cloud" viewBox="0 0 1200 110" preserveAspectRatio="none"><path fill="#ffffff" fill-opacity=".55" d="M0 110V60q40-34 90-14 20-28 70-20 30-28 90-6 40-20 90 0 50-14 80 14 60-8 90 14 50-22 100 0 40-20 90 0 60-14 90 14 50-8 80 20 40-14 80 6V110Z"/><path fill="#fff" d="M0 110V82q50-24 100-6 30-22 80-12 40-18 90 0 50-12 90 8 60-14 100 6 50-18 100 2 50-12 90 6 60-14 100 6 50-16 100 4 50-10 90 8 30-8 60 6V110Z"/></svg>
 <div id="stk"></div>
 <div id="stage"></div>
 <canvas id="fx"></canvas>
 
+<script src="content.js"></script>
 <script>
-/* ================== แก้ตรงนี้ ================== */
-const NAME = "ที่รัก";
-const FROM = "จากคนที่รักเธอ";
-
-/* รูป: ใส่ไว้ในโฟลเดอร์ photos/ ตั้งชื่อ 1.jpg 2.jpg ... (ถ้าไม่มีรูป จะโชว์ไอคอนแทน)
-   ตัวการ์ตูน: ใส่ไฟล์ mymelody.png ไว้โฟลเดอร์เดียวกับไฟล์นี้ (ตอนนี้เป็นตัวจำลองไว้ก่อน)
-   เพลง: ใส่ไฟล์ song.mp3 */
-
-const STEPS = [
- {t:"intro"},
- {t:"lines", lines:[
-   "สุขสันต์วันเกิดนะ",
-   "ปีนี้เราไม่ได้เตรียมของขวัญชิ้นใหญ่ให้",
-   "แต่เราอยากพาเธอย้อนกลับไปเที่ยวกันอีกรอบ",
-   "ค่อยๆ ดูไปทีละที่นะ"]},
-
- /* ===== ทริปและเรื่องที่เราทำด้วยกัน (เพิ่ม/ลดได้) =====
-    place = ชื่อสถานที่ | when = ช่วงเวลา | text = เรื่องเล่า (เขียนยาวได้) */
- {t:"photo", src:"photos/1.jpg", title:"ทริปแรกของเรา", place:"ใส่ชื่อสถานที่", when:"ใส่เดือน/ปี", text:"ตอนนั้นเราเดินทางไปด้วยกันเป็นครั้งแรก\n\n(เล่าให้ละเอียด: ไปกันยังไง ใครขับ/ใครนำทาง ระหว่างทางคุยอะไรกัน เกิดเรื่องตลกหรือเรื่องไม่คาดคิดอะไรบ้าง)"},
- {t:"photo", src:"photos/2.jpg", title:"มื้ออร่อยที่จำได้ไม่ลืม", place:"ใส่ชื่อร้าน/สถานที่", when:"ใส่เดือน/ปี", text:"(เล่าว่ากินอะไรกัน เธอชอบจานไหนที่สุด มีเรื่องอะไรที่ทำให้เราหัวเราะกัน)"},
- {t:"photo", src:"photos/3.jpg", title:"วันที่สนุกที่สุด", place:"ใส่ชื่อสถานที่", when:"ใส่เดือน/ปี", text:"(เล่าวันที่สนุกที่สุดที่ไปเที่ยวด้วยกัน ทำกิจกรรมอะไร ถ่ายรูปอะไรกัน)"},
- {t:"photo", src:"photos/4.jpg", title:"วันที่ไม่เป็นไปตามแผน", place:"ใส่ชื่อสถานที่", when:"ใส่เดือน/ปี", text:"(เล่าวันที่เกิดเรื่องไม่คาดคิด เช่น หลงทาง ฝนตก รถเสีย แต่เรากลับจำได้ดี)"},
- {t:"photo", src:"photos/5.jpg", title:"ช่วงเวลาเล็กๆ ที่ชอบ", place:"ใส่ชื่อสถานที่", when:"ใส่เดือน/ปี", text:"(เล่าช่วงเวลาเล็กๆ ที่คุณชอบ เช่น นั่งรอรถ ฟังเพลงด้วยกันระหว่างเดินทาง)"},
-
- /* ===== อัลบั้มของอร่อยของเรา: การ์ดรูปรวมในหน้าเดียว (ไม่มีคำบรรยาย) แตะรูปเพื่อดูภาพใหญ่
-    ใส่รูปเป็น photos/food1.jpg, food2.jpg, ... ตามจำนวนที่ตั้งใน count (ตอนนี้ 24 รูป) ถ้าเป็นไฟล์ .png ให้แก้ ext ===== */
- {t:"album", title:"อัลบั้มของอร่อยของเรา", sub:"แตะรูปเพื่อดูภาพใหญ่", dir:"photos/food", count:24, ext:"jpg"},
-
- {t:"stats", title:"ปีนี้ของเรา", items:[
-   {n:5,   label:"ทริปที่เราไปด้วยกัน", icon:"plane"},
-   {n:150, label:"รูปที่เราถ่ายด้วยกัน", icon:"camera"},
-   {n:40,  label:"มื้ออร่อยที่เรากินด้วยกัน", icon:"cake"}], after:"ทั้งหมดนี้ มีเธออยู่ด้วยเสมอ"},
-
- /* ===== พรวันเกิดจากเรา: แตะบอลลูนแล้วแตก ได้พร 1 ข้อ (เพิ่ม/ลด/แก้พรได้) ===== */
- {t:"balloons", title:"พรวันเกิดจากเรา", sub:"แตะบอลลูนเพื่อรับพร", items:[
-   "ขอให้เธอมีสุขภาพแข็งแรงตลอดปีนี้","ขอให้ทุกความตั้งใจของเธอสำเร็จ","ขอให้เธอได้ยิ้มและหัวเราะทุกวัน",
-   "ขอให้เธอได้ไปในที่ที่อยากไปครบทุกที่","ขอให้เธอเจอแต่เรื่องดีๆ และคนดีๆ","ขอให้เธอมีความสุขแบบไม่ต้องมีเหตุผล","ขอให้เรายังได้อยู่ข้างกันแบบนี้ไปนานๆ"]},
-
- {t:"cake"},
- {t:"tickets", title:"ตั๋วของขวัญจากเรา", sub:"เลือกเปิดได้ 3 ใบ ทุกใบเราทำให้จริง", items:[
-   {i:"plane",x:"ตั๋วพาไปเที่ยวด้วยกัน 1 ทริป ที่เธอเลือก"},{i:"cake",x:"ตั๋วพาไปกินร้านที่เธออยากไป"},
-   {i:"camera",x:"ตั๋วถ่ายรูปคู่ทุกที่ที่ไป"},{i:"heart",x:"ตั๋วกอดแน่นๆ แบบไม่ต้องรีบปล่อย"},
-   {i:"star",x:"ตั๋วเป็นเจ้าหญิง 1 วัน เราตามใจทุกอย่าง"},{i:"gift",x:"ตั๋วของเซอร์ไพรส์อีกชิ้น ที่เราจะหามาให้"}]},
-
- {t:"letter", text:`ถึง ${NAME}
-
-ขอบคุณที่ไปไหนมาไหนด้วยกันกับเรามาตลอดนะ
-ทุกที่ที่เราไป ไม่ว่าจะไกลหรือใกล้ เรารู้สึกว่ามันพิเศษขึ้นเพราะมีเธออยู่ด้วย
-
-(เขียนคำพูดจากใจของตัวเองต่อจากตรงนี้ ยิ่งยาวยิ่งดี
-เล่าสิ่งที่อยากบอกมาตลอด คำขอบคุณ คำขอโทษ และที่ที่อยากไปด้วยกันต่อ)
-
-ขอให้ปีนี้เป็นปีที่ดีที่สุดของเธอ
-และขอให้เราได้ไปอีกหลายๆ ที่ด้วยกันนะ
-
-สุขสันต์วันเกิด`},
- {t:"end", text:"ขอบคุณที่ให้เวลาเรานะ\nรักเธอมากๆ"}
-];
-/* =============================================== */
 
 /* ไอคอน (วาดด้วยเวกเตอร์ทั้งหมด ไม่ใช้อิโมจิ) */
 const IC={
@@ -222,7 +164,9 @@ function typeText(el,text,speed=50,scroll){
 }
 stage.addEventListener('click',()=>{if(fin)fin()});
 function btn(el,label,fn,cls,icon='next'){const b=mk(el,'button',cls||'',label+(icon?ic(icon,20):''));b.onclick=e=>{e.stopPropagation();b.disabled=true;fn()};return b}
-const nextBtn=el=>btn(el,'ต่อไป',next);
+const nextBtn=(el,label)=>btn(el,label||'ต่อไป',next);
+const fmt=(str,o)=>String(str).replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const br=x=>String(x==null?'':x).replace(/\n/g,'<br>');
 function next(){stage.classList.add('fade');setTimeout(()=>{stage.classList.remove('fade');show(idx+1)},450)}
 function show(i){
   idx=i;clearInterval(tm);fin=null;onResize=null;stage.innerHTML='';
@@ -233,19 +177,19 @@ function show(i){
 
 /* ----- แต่ละหน้า ----- */
 const V={
- intro(el){
+ intro(el,s){
   mk(el,'div','hero').innerHTML=sticker();
-  mk(el,'h1','','สำหรับ '+NAME);
-  mk(el,'p','ctr','ใส่หูฟัง หาที่นั่งสบายๆ<br>ค่อยๆ ดูไป ไม่ต้องรีบนะ');
-  btn(el,'เริ่มเลย',()=>{startSong();next()},'','heart');
+  mk(el,'h1','',br(s.title));
+  mk(el,'p','ctr',br(s.hint));
+  btn(el,s.button||'เริ่มเลย',()=>{startSong();next()},'','heart');
  },
  async lines(el,s){
   for(const l of s.lines){const d=mk(el,'div','line');await typeText(d,l,70);await sleep(1100)}
-  nextBtn(el);
+  nextBtn(el,s.button);
  },
  async photo(el,s){
   mk(el,'h2','',s.title);
-  mk(el,'span','chip',ic('pin',16)+s.place+' / '+s.when);
+  const pw=[s.place,s.when].filter(Boolean).join(' / ');if(pw)mk(el,'span','chip',ic('pin',16)+pw);
   const row=mk(el,'div','row');
   const pol=mk(row,'div','pol'),ph=mk(pol,'div','ph');
   const im=new Image();im.onload=()=>ph.appendChild(im);im.onerror=()=>ph.innerHTML=ic('camera',64);im.src=s.src;
@@ -253,11 +197,11 @@ const V={
   const pn=mk(row,'div','panel'),ty=mkTx(pn,s.text),tb=ty.parentNode;
   const refit=()=>fit(el,tb,{max:22,min:13,extra:70,ph:ph});refit();onResize=refit;
   await typeText(ty,s.text,55);
-  nextBtn(el);
+  nextBtn(el,s.button);
  },
  balloons(el,s){
   mk(el,'h2','',s.title);const sub=mk(el,'p','ctr',s.sub);
-  const g=mk(el,'div','bls'),pn=mk(el,'div','panel wl'),hint=mk(pn,'p','ctr','พรที่ได้รับจะขึ้นตรงนี้'),list=mk(pn,'div','wls');
+  const g=mk(el,'div','bls'),pn=mk(el,'div','panel wl'),hint=mk(pn,'p','ctr',s.hint||'พรที่ได้รับจะขึ้นตรงนี้'),list=mk(pn,'div','wls');
   const cl=['#ff8fc4','#ff5fa2','#ffb3d3','#ff7db5','#ffa6cf','#e8387f','#ffc2dd'];let n=0;
   s.items.forEach((w,i)=>{
     const c=cl[i%7],b=mk(g,'div','bl',`<svg viewBox="0 0 80 130"><defs><radialGradient id="hl${i}" cx=".3" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M40 90c-9 12 9 22 0 38" fill="none" stroke="#ff9ec7" stroke-width="2"/><path d="M40 82l-7 9h14z" fill="${c}"/><ellipse cx="40" cy="42" rx="33" ry="41" fill="${c}"/><ellipse cx="40" cy="42" rx="33" ry="41" fill="url(#hl${i})"/></svg>`);
@@ -267,9 +211,9 @@ const V={
       b.classList.add('p');n++;hint.style.display='none';
       const r=b.getBoundingClientRect();boom(18,r.left+r.width/2,r.top+r.height*.4);
       const d=document.createElement('div');d.className='wish';d.innerHTML=ic('heart',16)+'<span>'+w+'</span>';list.prepend(d);
-      fit(el,pn,{max:19,min:12,extra:70});
-      sub.textContent=`แตกแล้ว ${n}/${s.items.length}`;
-      if(n==s.items.length){sub.textContent='ครบทุกพรแล้ว';nextBtn(el)}
+      requestAnimationFrame(()=>fit(el,pn,{max:19,min:12,extra:70}));
+      sub.textContent=fmt(s.counter||'แตกแล้ว {n}/{total}',{n,total:s.items.length});
+      if(n==s.items.length){sub.textContent=s.done||'ครบทุกพรแล้ว';nextBtn(el,s.button)}
     };
   });
  },
@@ -279,11 +223,11 @@ const V={
   let lb=null,cur=0,ph,x0=null;
   items.forEach((src,k)=>{
     const c=mk(g,'div','ac'),h=mk(c,'div','aph'),im=new Image();
-    im.loading='lazy';im.onload=()=>h.appendChild(im);im.onerror=()=>h.innerHTML=ic('cake',34);im.src=src;
+    im.decoding='async';im.onload=()=>h.appendChild(im);im.onerror=()=>h.innerHTML=ic('cake',34);im.src=src;
     c.style.setProperty('--r',(((k*37)%7)-3)+'deg');c.style.setProperty('--i',Math.min(k,16));
     c.onclick=e=>{e.stopPropagation();view(k)};
   });
-  nextBtn(el);
+  nextBtn(el,s.button);
   function close(){if(lb){lb.remove();lb=null;$('stk').style.visibility=''}}
   function view(k){
     cur=(k+n)%n;
@@ -315,19 +259,19 @@ const V={
   }
   await sleep(800);
   const d=mk(el,'div','line');await typeText(d,s.after,60);
-  nextBtn(el);
+  nextBtn(el,s.button);
  },
- async cake(el){
+ async cake(el,s){
   const L=mk(el,'div','line');
-  await typeText(L,'ก่อนจะไปต่อ ขอพรสักข้อนะ',60);await sleep(1000);
-  await typeText(L,'หลับตา หายใจเข้าลึกๆ แล้วอธิษฐานในใจ',60);await sleep(1200);
+  await typeText(L,s.say1,60);await sleep(1000);
+  await typeText(L,s.say2,60);await sleep(1200);
   for(const n of [3,2,1]){L.textContent=n;await sleep(1000)}
-  L.textContent='เป่าเทียนได้เลย (เป่าใส่ไมค์ หรือแตะที่เทียน)';
+  L.textContent=s.ready;
   const c=mk(el,'div','');c.id='cake';c.innerHTML=cakeSVG();
   let done=false,stream;
   window.blow=async()=>{
     if(done)return;done=true;c.classList.add('out');if(stream)stream.getTracks().forEach(t=>t.stop());
-    boom();L.textContent='ขอให้พรของเธอเป็นจริงนะ';await sleep(2500);nextBtn(el);
+    boom();L.textContent=s.done;await sleep(2500);nextBtn(el,s.button);
   };
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -338,30 +282,30 @@ const V={
  },
  tickets(el,s){
   mk(el,'h2','',s.title);const sub=mk(el,'p','ctr',s.sub);
-  const g=mk(el,'div','tks');let n=0;
+  const g=mk(el,'div','tks'),MAX=s.max||3;let n=0;
   s.items.forEach(it=>{
-    const t=mk(g,'div','tk',`<div class="s">${ic('gift',40)}</div><div class="m">แตะเพื่อเปิด</div>`);
-    t.onclick=e=>{e.stopPropagation();if(t.classList.contains('o')||n>=3)return;
+    const t=mk(g,'div','tk',`<div class="s">${ic('gift',40)}</div><div class="m">${s.closed||'แตะเพื่อเปิด'}</div>`);
+    t.onclick=e=>{e.stopPropagation();if(t.classList.contains('o')||n>=MAX)return;
       t.classList.add('o');t.querySelector('.s').innerHTML=ic(it.i,40);t.querySelector('.m').textContent=it.x;n++;boom(30);
-      if(n==3){sub.textContent='ใบที่เหลือ เก็บไว้ให้วันหลังนะ';g.querySelectorAll('.tk:not(.o)').forEach(x=>x.classList.add('dim'));setTimeout(()=>nextBtn(el),1800)}
-      else sub.textContent=`เปิดแล้ว ${n}/3`};
+      if(n==MAX){sub.textContent=s.finish||'';g.querySelectorAll('.tk:not(.o)').forEach(x=>x.classList.add('dim'));setTimeout(()=>nextBtn(el,s.button),1800)}
+      else sub.textContent=fmt(s.progress||'เปิดแล้ว {n}/{max}',{n,max:MAX})};
   });
  },
  letter(el,s){
-  const e=mk(el,'div','env','<i>'+ic('heart',26)+'</i>'),h=mk(el,'p','ctr','แตะที่ซองเพื่อเปิดจดหมาย');
+  const e=mk(el,'div','env','<i>'+ic('heart',26)+'</i>'),h=mk(el,'p','ctr',s.hint||'');
   e.onclick=async ev=>{
     ev.stopPropagation();e.remove();h.remove();
-    const full=s.text+'\n\n'+FROM,p=mk(el,'div','paper'),ty=mkTx(p,full),tb=ty.parentNode;
+    const full=s.sign?s.text+'\n\n'+s.sign:s.text,p=mk(el,'div','paper'),ty=mkTx(p,full),tb=ty.parentNode;
     const refit=()=>fit(el,tb,{max:22,min:12,extra:70});refit();onResize=refit;
     await typeText(ty,full,70);
-    nextBtn(el);
+    nextBtn(el,s.button);
   };
  },
  async end(el,s){
   mk(el,'div','hero').innerHTML=sticker();
-  mk(el,'h1','','Happy Birthday<br>'+NAME);boom(120);
+  mk(el,'h1','',br(s.title));boom(120);
   const d=mk(el,'div','line');await typeText(d,s.text,80);
-  btn(el,'ดูอีกรอบ',()=>location.reload(),'g','redo');
+  btn(el,s.button||'ดูอีกรอบ',()=>location.reload(),'g','redo');
  }
 };
 
@@ -397,6 +341,14 @@ function draw(){
   P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.l/40);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore()});
   if(P.length)requestAnimationFrame(draw);else cx.clearRect(0,0,cv.width,cv.height);
 }
+/* โหลดรูปทั้งหมดรอไว้ล่วงหน้าตั้งแต่เปิดเว็บ (ทีละ 4 รูป) */
+const PRE=[];
+(function(){
+  const q=[];
+  STEPS.forEach(s=>{if(s.t=='photo')q.push(s.src);if(s.t=='album')for(let i=1;i<=s.count;i++)q.push(`${s.dir}${i}.${s.ext||'jpg'}`)});
+  const go=()=>{const u=q.shift();if(!u)return;const im=new Image();im.decoding='async';im.onload=im.onerror=go;im.src=u;PRE.push(im)};
+  for(let i=0;i<4;i++)go();
+})();
 show(0);
 </script>
 </body>
