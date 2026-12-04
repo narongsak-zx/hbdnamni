@@ -104,6 +104,19 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:8}
 <div id="stage"></div>
 <canvas id="fx"></canvas>
 
+<script>
+/* ตัวช่วยแจ้งปัญหา: ถ้า content.js โหลดไม่ได้ หรือมีจุดพิมพ์ผิด จะมีกล่องแจ้งสีชมพูโผล่ที่ด้านล่างจอ */
+addEventListener('error',function(e){
+  var m,t=e.target;
+  if(window.__eb)return;
+  if(t&&t.tagName&&t.tagName!='SCRIPT')return;
+  if(t&&t.tagName=='SCRIPT'&&t.src)m='โหลดไฟล์ '+t.src.split('/').pop()+' ไม่ได้ ตรวจว่าอัปโหลดไว้โฟลเดอร์เดียวกับ index.html และตัวพิมพ์เล็ก/ใหญ่ของชื่อไฟล์ตรงกัน';
+  else m='พบข้อผิดพลาดในไฟล์ '+((e.filename||'').split('/').pop()||'?')+' บรรทัดที่ '+e.lineno+' : '+e.message+' (มักเกิดจากลืมใส่ , หรือมีเครื่องหมาย " ซ้อนอยู่ในข้อความ)';
+  window.__eb=1;var b=document.createElement('div');
+  b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:99;background:#fff;color:#c0143c;border:2px solid #ff3d8f;border-radius:12px;padding:12px 16px;font:15px/1.6 sans-serif';
+  b.textContent=m;document.documentElement.appendChild(b);
+},true);
+</script>
 <script src="content.js"></script>
 <script>
 
