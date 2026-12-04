@@ -267,7 +267,7 @@ const V={
   for(let i=0;i<cards.length;i++){
     const c=cards[i];c.style.visibility='';c.style.animation='in .7s both';
     const b=c.querySelector('b'),N=s.items[i].n,t0=performance.now();
-    (function f(t){const k=Math.min(1,(t-t0)/1800);b.textContent=Math.round(N*(1-Math.pow(1-k,3))).toLocaleString();if(k<1)requestAnimationFrame(f)})(t0);
+    (function f(t){const k=Math.min(1,(t-t0)/1800);b.textContent=Math.round(N*(1-Math.pow(1-k,3))).toLocaleString()+(k>=1?(s.items[i].suffix||''):'');if(k<1)requestAnimationFrame(f)})(t0);
     await sleep(1000);
   }
   await sleep(800);
