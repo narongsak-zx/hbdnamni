@@ -12,7 +12,7 @@ const STEPS = [
 
  /* ---------- หน้า: เปิดเรื่อง ---------- */
  { t:"intro",
-   title:"A Little Surprise",
+   title:"Happy Birthday",
    hint:"มีอะไรเล็กๆ อยากให้ดู\nหวังว่าจะชอบนะ",
    button:"เริ่มเลย" },
 
